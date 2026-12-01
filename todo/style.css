@@ -1,0 +1,55 @@
+/* Gaegu (SIL Open Font License, see fonts/OFL.txt), self-hosted Latin subset: no Google Fonts requests */
+@font-face{font-family:Gaegu;font-style:normal;font-weight:400;font-display:swap;src:url(fonts/Gaegu-Regular-latin.woff) format("woff")}
+@font-face{font-family:Gaegu;font-style:normal;font-weight:700;font-display:swap;src:url(fonts/Gaegu-Bold-latin.woff) format("woff")}
+/* VOICE: playful, gentle, hand-drawn — a sketchbook page
+   IDEA: a doodled to-do list where each item has its own sleepy cat
+   PICTURE: the list itself; cats, yarn and wobbly strike lines are the drawing
+   COLOUR and TYPE: one deep red ink on warm paper; Gaegu handwriting
+   LAYOUT: one centred paper sheet, title, rows, add field at the bottom */
+:root{color-scheme:light dark;--bg:light-dark(#f3e9e1,#22100f);--paper:#fffdfa;--ink:#860a0e;--ink2:#6a0a0d;--faded:#cfb3b1;--cw:88px}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:20px/1.3 Gaegu,"Comic Sans MS","Chalkboard SE",cursive;overflow-x:clip;min-height:100vh}
+main{max-width:700px;margin:0 auto;padding:clamp(16px,4vw,48px) max(3vw,10px)}
+.sheet{background:var(--paper);border-radius:18px 22px 16px 20px;box-shadow:0 1px 0 #0000000d,0 14px 40px -18px #5a0a0a55;padding:clamp(20px,4vw,40px) clamp(12px,3vw,32px) 28px}
+h1{font-weight:700;font-size:clamp(36px,7vw,50px);line-height:1.05;margin:0 0 4px;text-align:center;letter-spacing:.5px}
+.sub{text-align:center;margin:0 0 2px;font-size:18px;color:#a4494c}
+ul{list-style:none;margin:0;padding:0}
+.row{position:relative;height:calc(var(--cw)*.8125 + 8px);margin:2px 0}
+.content{position:absolute;z-index:1;left:calc(var(--cw)*1.19 + 10px);right:calc(var(--cw) + 40px);top:calc(var(--cw)*.6925 - 16px);height:44px;display:flex;align-items:center;gap:10px}
+.txt{flex:0 1 auto;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:26px;font-weight:700;cursor:default;
+  background:linear-gradient(90deg,var(--faded) var(--p,0%),var(--ink2) var(--p,0%));-webkit-background-clip:text;background-clip:text;color:transparent;padding:0 2px}
+.box{appearance:none;-webkit-appearance:none;flex:none;width:24px;height:24px;margin:0;border:2.8px solid var(--ink);border-radius:6px 4px 7px 4px;background:var(--paper) center/86% no-repeat;cursor:pointer;transition:opacity .4s}
+.box:checked{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M4 12.5l5 5L21 3' fill='none' stroke='%23860a0e' stroke-width='3.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")}
+.box:focus-visible,.del:focus-visible,#add input:focus-visible,#add button:focus-visible{outline:3px solid #e0898c;outline-offset:2px}
+.row.crossed .box{opacity:.45}
+.trail{position:absolute;z-index:2;left:0;top:0;bottom:0;width:0;overflow:hidden;pointer-events:none}
+.trail path{fill:none;stroke:var(--ink);stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+.ball{cursor:pointer;position:absolute;z-index:3;left:0;top:0;width:calc(var(--cw)*0.3135);height:calc(var(--cw)*0.3135);transform-origin:50% 50%}
+.ball img{display:block;width:100%;height:100%}
+.cat{cursor:pointer;position:absolute;z-index:4;left:0;bottom:2px;width:var(--cw);height:calc(var(--cw)*.8125);transform-origin:50% 50%}
+.spr{position:absolute;inset:0;background:url(images/walk.png) 0 0/calc(var(--cw)*9) 100% no-repeat}
+.pose{position:absolute;inset:0}
+.cat[data-pose=walk] .pose,.cat[data-pose=still] .pose,.cat:not([data-pose=walk]):not([data-pose=still]) .spr{display:none}
+.pose img{position:absolute;display:block;height:auto}
+/* zzZZ above the sleeping cats */
+.zz{display:none;position:absolute;left:62%;top:-4%;width:50%;height:45%;pointer-events:none;color:var(--ink);font-weight:700;line-height:1}
+.cat[data-pose=sleep] .zz,.cat[data-pose=sleepR] .zz{display:block}
+.cat.flip .zz{left:42%;transform:scaleX(-1)}
+.zz i{position:absolute;font-style:normal;opacity:0;animation:zz 3.6s infinite ease-in-out}
+.zz i:nth-child(1){left:0;bottom:0;font-size:calc(var(--cw)*.12);animation-delay:0s}
+.zz i:nth-child(2){left:calc(var(--cw)*.07);bottom:calc(var(--cw)*.07);font-size:calc(var(--cw)*.14);animation-delay:.4s}
+.zz i:nth-child(3){left:calc(var(--cw)*.15);bottom:calc(var(--cw)*.15);font-size:calc(var(--cw)*.17);animation-delay:.8s}
+@keyframes zz{0%{opacity:0;transform:translateY(4px)}12%{opacity:1;transform:translateY(0)}60%{opacity:1;transform:translateY(-2px)}80%,100%{opacity:0;transform:translateY(-5px)}}
+@media(prefers-reduced-motion:reduce){.zz i{animation:none;opacity:1}}
+.del{position:absolute;z-index:5;right:0;top:calc(var(--cw)*.6925 - 5px);width:22px;height:22px;padding:0;border:0;background:#f3e1df;color:#b8696c;border-radius:7px 5px 8px 5px;cursor:pointer;display:grid;place-items:center;transition:opacity .15s,transform .15s}
+.del svg{width:10px;height:10px}
+.del:hover,.del:focus-visible{background:var(--ink);color:var(--paper);transform:rotate(-6deg)}
+.empty{text-align:center;color:#a4494c;padding:26px 0 10px;font-size:22px}
+#add{display:flex;gap:10px;margin-top:22px;padding-top:18px;border-top:2px dashed #e7cfcd}
+#add input{flex:1;font:700 22px Gaegu,cursive;color:var(--ink2);background:var(--paper);border:2.6px solid var(--ink);border-radius:12px 9px 13px 8px;padding:8px 14px;min-height:48px}
+#add input::placeholder{color:#c79b9c}
+#add button{font:700 22px Gaegu,cursive;color:var(--paper);background:var(--ink);border:0;border-radius:12px 10px 13px 9px;padding:8px 20px;min-height:48px;cursor:pointer}
+#add button:hover{background:var(--ink2)}
+@media(max-width:520px){:root{--cw:54px}.txt{font-size:21px}body{font-size:18px}main{padding:10px 8px}.sheet{padding:20px 10px 22px}.content{right:calc(var(--cw) + 30px);gap:7px}.del{width:20px;height:20px;top:calc(var(--cw)*.6925 - 4px)}.del svg{width:9px;height:9px}.box{width:22px;height:22px}.sub{margin-bottom:12px}}
+

@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cat Todo List</title>
+<link rel="preload" href="fonts/Gaegu-Bold-latin.woff" as="font" type="font/woff" crossorigin>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+  <div class="sheet">
+    <h1 id="title">Todo</h1>
+    <p class="sub">Tick a task and its cat will deal with it.</p>
+    <ul id="list"></ul>
+    <p class="empty" id="empty" hidden>Nothing to do. The cats are napping.</p>
+    <div id="add">
+      <input id="new" maxlength="60" placeholder="Add a task…" aria-label="New task">
+      <button type="button" id="addBtn">Add</button>
+    </div>
+  </div>
+</main>
+<script src="app.js"></script>
+</body>
+</html>
