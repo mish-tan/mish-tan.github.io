@@ -616,3 +616,75 @@ button:focus-visible {
 
 /* Break time: the numbers turn mint */
 .pomodoro-timer.is-break .time { color: var(--mint); }
+
+/* ---------- 6. Experiments ---------- */
+/* No background characters here: the scientist is the only one on stage */
+.experiments .backdrop { display: none; }
+
+/* Drawing on the left, buttons on the right. The button column is as tall
+   as the drawing, so the buttons spread evenly down beside it. */
+.experiments-lab {
+  min-height: 100vh;
+  padding: var(--header-height) 16px 40px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 80px;
+}
+
+.scientist {
+  display: block;
+  width: 360px;
+  height: auto;
+}
+
+.experiment-links {
+  align-self: stretch;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-evenly;
+  gap: 24px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+/* Same look as the nav buttons at the top of the page, just bigger */
+.experiment-links a {
+  display: block;
+  width: 300px;
+  background: var(--teal);
+  color: var(--white);
+  text-decoration: none;
+  text-align: center;
+  font-size: 32px;
+  line-height: 1;
+  padding: 0.6em 1em;
+  border-radius: 0.5em;
+  transition: transform 0.15s ease;
+}
+
+.experiment-links a:hover { transform: translateY(-2px) rotate(-1deg); }
+
+@media (prefers-reduced-motion: reduce) {
+  .experiment-links a:hover { transform: none; }
+}
+
+/* Narrow screens: drawing on top, full-width buttons underneath */
+@media (max-width: 800px) {
+  .experiments-lab {
+    flex-direction: column;
+    gap: 32px;
+  }
+
+  .scientist { width: 220px; }
+
+  .experiment-links {
+    align-self: center;
+    width: 100%;
+    max-width: 340px;
+    gap: 16px;
+  }
+
+  .experiment-links a { width: 100%; }
+}

@@ -7,8 +7,7 @@
     <ul>
       <li><a href="{{ '/' | relative_url }}"{% if page.url == '/' %} aria-current="page"{% endif %}>home</a></li>
       <li><a href="{{ '/blog/' | relative_url }}"{% if page.url contains '/blog/' %} aria-current="page"{% endif %}>blog</a></li>
-      <li><a href="{{ '/sketchnotes/' | relative_url }}">sketchnotes</a></li>
-      <li><a href="{{ '/reading-club/' | relative_url }}">reading club</a></li>
+      <li><a href="{{ '/experiments/' | relative_url }}"{% if page.url contains '/experiments/' %} aria-current="page"{% endif %}>experiments</a></li>
       <li><a href="{{ '/pomodoro/' | relative_url }}"{% if page.url contains '/pomodoro/' %} aria-current="page"{% endif %}>pomodoro</a></li>
     </ul>
   </nav>
