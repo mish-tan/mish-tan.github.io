@@ -1,7 +1,8 @@
 {
 // ---------- Books ----------
 // Each group is a set of related titles. Shelve each group side by side on one shelf.
-// Books with the same title (the three Arthurs) are interchangeable.
+// Every book belongs to its own group only: the three Arthurs are different books,
+// and each one only counts in its own group.
 const GROUPS = [
   ["Volleyball", "Maverick", "Ice", "Planes", "Navy"],
   ["Arthur", "Eames", "Darling", "Dream", "Train"],
@@ -31,9 +32,8 @@ const BOOKS = GROUPS.flatMap((titles, g) => titles.map((title, i) => ({
   id: `${g}-${i}`, title, group: g, ...(ART[`${g}:${title}`] || {colour: COLOURS[Math.floor(Math.random() * COLOURS.length)]}),
 })));
 // Which groups each title belongs to (Arthur is in three).
-const GROUPS_OF = {};
-GROUPS.forEach((titles, g) => titles.forEach(t => (GROUPS_OF[t] ||= new Set()).add(g)));
-const related = (a, b) => a !== b && [...GROUPS_OF[a]].some(g => GROUPS_OF[b].has(g));
+// Two books are related (and sparkle side by side) when they're from the same group.
+const related = (a, b) => a.id !== b.id && a.group === b.group;
 
 // Pile looks from fullest to emptiest. null = placeholder (the full pile with its top trimmed).
 const PILE_STAGES = ["assets/pile.png", null, null, null];
@@ -112,9 +112,10 @@ function fanfare(){ try { [1047, 1319, 1568, 2093].forEach((f, i) => tone(f, i *
 
 // ---------- Rules ----------
 // Solved when every shelf splits into whole groups: each group's books side by side on one
-// shelf with no gaps. Groups may share a shelf. Books with the same title are interchangeable.
-// rows: list of shelves, each a list of {id, title, slot}.
-const sameTitles = (a, b) => a.length === b.length && [...a].sort().join("|") === [...b].sort().join("|");
+// shelf with no gaps. Groups may share a shelf. A book only counts in its own group.
+// rows: list of shelves, each a list of {id, group, slot}.
+// Is this stretch of books exactly group g? (Each book is in one group, so all g = the whole group.)
+const isGroup = (g, run) => run.length === GROUPS[g].length && run.every(b => b.group === g);
 function runsOf(row){
   const sorted = [...row].sort((a, b) => a.slot - b.slot), runs = [];
   sorted.forEach(b => {
@@ -128,7 +129,7 @@ function splitRun(run, used){
   if (!run.length) return [];
   for (let g = 0; g < GROUPS.length; g++){
     const n = GROUPS[g].length;
-    if (used.has(g) || n > run.length || !sameTitles(GROUPS[g], run.slice(0, n).map(b => b.title))) continue;
+    if (used.has(g) || n > run.length || !isGroup(g, run.slice(0, n))) continue;
     used.add(g);
     const rest = splitRun(run.slice(n), used);
     if (rest) return [g, ...rest];
@@ -146,15 +147,15 @@ function checkShelves(rows){
   return {solved: false, badBooks, message: "Not quite: the books flashing red aren't in complete groups yet. Click a book to move it."};
 }
 
-// Finished groups: windows of side-by-side books on one shelf whose titles are exactly a group.
-// Scanned left to right without overlaps, so a shared Arthur only counts once.
+// Finished groups: windows of side-by-side books on one shelf that are exactly one group.
+// Scanned left to right without overlaps.
 function findComplete(rows){
   const found = [];
   rows.forEach((row, r) => runsOf(row).forEach(run => {
     let i = 0;
     while (i < run.length){
-      const g = GROUPS.findIndex(t => i + t.length <= run.length && sameTitles(t, run.slice(i, i + t.length).map(b => b.title)));
-      if (g < 0){ i++; continue; }
+      const g = run[i].group;
+      if (!isGroup(g, run.slice(i, i + GROUPS[g].length))){ i++; continue; }
       const n = GROUPS[g].length;
       found.push({key: `${r}:${run[i].slot}:${g}`, row: r, from: run[i].slot, to: run[i + n - 1].slot, g});
       i += n;
@@ -297,7 +298,7 @@ function putDown(p){
   const it = {book: held, slot, x: slotX(r, slot)};
   rows[r].push(it); held = null; mode = "idle"; moves++; updateMoves(); knock();
   const fresh = refreshComplete();
-  const friends = rows[r].filter(o => o !== it && related(o.book.title, it.book.title) && Math.abs(o.slot - it.slot) === 1);
+  const friends = rows[r].filter(o => o !== it && related(o.book, it.book) && Math.abs(o.slot - it.slot) === 1);
   if (fresh.length) fresh.forEach(celebrate);
   else if (friends.length){
     chime();
@@ -308,7 +309,7 @@ function putDown(p){
 
 function refreshComplete(){
   const before = new Set(complete.map(c => c.key));
-  complete = findComplete(rows.map(r => r.map(it => ({id: it.book.id, title: it.book.title, slot: it.slot}))));
+  complete = findComplete(rows.map(r => r.map(it => ({id: it.book.id, group: it.book.group, slot: it.slot}))));
   updateCount();
   return complete.filter(c => !before.has(c.key));
 }
@@ -324,7 +325,7 @@ function celebrate(c){
 function afterMove(){
   hint();
   if (pile.length || ledge.some(Boolean) || held) return;
-  const res = checkShelves(rows.map(r => r.map(it => ({id: it.book.id, title: it.book.title, slot: it.slot}))));
+  const res = checkShelves(rows.map(r => r.map(it => ({id: it.book.id, group: it.book.group, slot: it.slot}))));
   solved = res.solved; flashBooks = res.badBooks; flashUntil = performance.now() + FLASH_MS;
   setMsg(res.message, res.solved ? "win" : "bad");
   if (solved){
