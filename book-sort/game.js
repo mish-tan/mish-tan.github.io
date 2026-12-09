@@ -64,6 +64,7 @@ const s = v => Math.round(v * SCALE);
 
 const canvas = document.getElementById("c"), ctx = canvas.getContext("2d");
 const msgEl = document.getElementById("msg"), countEl = document.getElementById("count");
+const movesEl = document.getElementById("moves"), timeEl = document.getElementById("time");
 const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const loadImg = src => new Promise((ok, fail) => { const i = new Image(); i.onload = () => ok(i); i.onerror = fail; i.src = src; });
 
@@ -170,6 +171,24 @@ let complete = [];            // finished groups on the bookcase: {key, row, fro
 let celebrations = [];        // {row, from, to, t0}: gold glow + bounce for a just-finished group
 const CELEBRATE_MS = 1100;
 
+// Moves and time. A move is putting a book down (on the bookcase or the holding shelf).
+// The clock starts with the first book you pick up, stops when you win, and carries on
+// if you pick a book up again after winning. Restart sets both back to zero.
+let moves = 0, clockMs = 0, clockSince = null, shownSecs = -1;
+const startClock = () => { if (clockSince === null) clockSince = performance.now(); };
+const stopClock = () => { if (clockSince !== null){ clockMs += performance.now() - clockSince; clockSince = null; } };
+const elapsed = () => clockMs + (clockSince === null ? 0 : performance.now() - clockSince);
+function fmtTime(ms){
+  const t = Math.floor(ms / 1000), h = Math.floor(t / 3600), m = Math.floor(t / 60) % 60, sec = String(t % 60).padStart(2, "0");
+  return h ? `${h}:${String(m).padStart(2, "0")}:${sec}` : `${m}:${sec}`;
+}
+function updateMoves(){ movesEl.textContent = `Moves: ${moves}`; }
+function updateTime(){
+  const secs = Math.floor(elapsed() / 1000);
+  if (secs !== shownSecs){ shownSecs = secs; timeEl.textContent = `Time: ${fmtTime(elapsed())}`; }
+}
+const statsLine = () => `${moves} ${moves === 1 ? "move" : "moves"} in ${fmtTime(elapsed())}`;
+
 function setMsg(text, kind){ msgEl.textContent = text; msgEl.className = "msg" + (kind ? " " + kind : ""); }
 function hint(){
   if (solved) return;
@@ -185,6 +204,7 @@ function restart(){
   pile = [...books].sort(() => Math.random() - 0.5);
   mode = "idle"; held = null;
   solved = false; flashBooks = new Set(); flashUntil = 0; sparkles = []; complete = []; celebrations = []; updateCount();
+  moves = 0; clockMs = 0; clockSince = null; shownSecs = -1; updateMoves(); updateTime();
   hint();
 }
 
@@ -257,10 +277,10 @@ function click(p){
   for (let i = 0; i < LEDGE_SLOTS; i++)
     if (ledge[i] && inRect(ledgeSlotRect(i), p)){ const b = ledge[i]; ledge[i] = null; pickUp(b, p); return; }
   const pr = pileRect();
-  if (pr && inRect(pr, p)){ held = pile.pop(); mode = "inspect"; bigStart = performance.now(); bigUntil = bigStart + BIG_MS; clearFeedback(); hint(); }
+  if (pr && inRect(pr, p)){ startClock(); held = pile.pop(); mode = "inspect"; bigStart = performance.now(); bigUntil = bigStart + BIG_MS; clearFeedback(); hint(); }
 }
 function toHand(){ if (mode === "inspect"){ mode = "holding"; hint(); canvas.style.cursor = "none"; } }
-function pickUp(b, p){ held = b; mode = "holding"; lastPick = {t: performance.now(), p}; clearFeedback(); hint(); }
+function pickUp(b, p){ startClock(); held = b; mode = "holding"; lastPick = {t: performance.now(), p}; clearFeedback(); hint(); }
 function clearFeedback(){ solved = false; flashBooks = new Set(); flashUntil = 0; }
 
 function putDown(p){
@@ -268,14 +288,14 @@ function putDown(p){
   if (inRect(ledgeZone(), p)){
     const i = ledgeSlotFor(p);
     if (i === null){ setMsg("The holding shelf is full. Find this book a spot on the bookcase.", "bad"); return; }
-    ledge[i] = held; held = null; mode = "idle"; knock(); afterMove(); return;
+    ledge[i] = held; held = null; mode = "idle"; moves++; updateMoves(); knock(); afterMove(); return;
   }
   const r = rowAt(p);
   if (r === null) return;
   const slot = freeSlot(r, p[0]);
   if (slot === null){ setMsg("That shelf is full.", "bad"); return; }
   const it = {book: held, slot, x: slotX(r, slot)};
-  rows[r].push(it); held = null; mode = "idle"; knock();
+  rows[r].push(it); held = null; mode = "idle"; moves++; updateMoves(); knock();
   const fresh = refreshComplete();
   const friends = rows[r].filter(o => o !== it && related(o.book.title, it.book.title) && Math.abs(o.slot - it.slot) === 1);
   if (fresh.length) fresh.forEach(celebrate);
@@ -308,6 +328,8 @@ function afterMove(){
   solved = res.solved; flashBooks = res.badBooks; flashUntil = performance.now() + FLASH_MS;
   setMsg(res.message, res.solved ? "win" : "bad");
   if (solved){
+    stopClock(); updateTime();
+    setMsg(`${res.message} ${statsLine()}.`, "win");
     fanfare();
     rows.forEach((row, r) => row.forEach(it => burst(it.x + spineW / 2, seatY(r) + spineH / 2, 10)));
   }
@@ -346,11 +368,15 @@ function drawSparkles(now){
 // ---------- Drawing ----------
 function drawWin(){
   ctx.save();
-  ctx.fillStyle = "rgba(0,0,0,.45)"; ctx.fillRect(0, H / 2 - 70, W, 140);
+  ctx.fillStyle = "rgba(0,0,0,.45)"; ctx.fillRect(0, H / 2 - 80, W, 160);
   ctx.font = "64px 'Patrick Hand', sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
   ctx.lineWidth = 8; ctx.lineJoin = "round"; ctx.strokeStyle = "#000";
-  ctx.strokeText("Congratulations, you win!", W / 2, H / 2);
-  ctx.fillStyle = "#ffd600"; ctx.fillText("Congratulations, you win!", W / 2, H / 2);
+  ctx.strokeText("Congratulations, you win!", W / 2, H / 2 - 18);
+  ctx.fillStyle = "#ffd600"; ctx.fillText("Congratulations, you win!", W / 2, H / 2 - 18);
+  // moves and time underneath
+  ctx.font = "34px 'Patrick Hand', sans-serif"; ctx.lineWidth = 6;
+  ctx.strokeText(statsLine(), W / 2, H / 2 + 40);
+  ctx.fillStyle = "#ffffff"; ctx.fillText(statsLine(), W / 2, H / 2 + 40);
   ctx.restore();
 }
 // A thin band wrapped around each finished group, plus a fading gold glow when one is new.
@@ -386,6 +412,7 @@ function drawPile(){
 
 function draw(now){
   if (mode === "inspect" && now >= bigUntil) toHand();
+  updateTime();
   ctx.imageSmoothingEnabled = true;
   ctx.fillStyle = BG; ctx.fillRect(0, 0, W, H);
   ctx.drawImage(shelfImg, SHELF_POS[0], SHELF_POS[1], s(shelfImg.width), s(shelfImg.height));
