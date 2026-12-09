@@ -1,14 +1,6 @@
 # Book Sort — website version
 
-A self-contained page: plain HTML, JavaScript, PNG files and a self-hosted font (Patrick Hand, with its SIL Open Font License in `fonts/OFL.txt`). No build step, and nothing loads from other websites.
-
-## Add it to mishmashtan.dev (Jekyll + GitHub Pages)
-
-1. Copy this whole `book-sort` folder into your site repo, for example to `games/book-sort/`.
-2. Commit and push. GitHub Pages rebuilds the site, and the game is at
-   **https://mishmashtan.dev/games/book-sort/**
-
-`index.html` has no front matter on purpose, so Jekyll copies it as it is instead of wrapping it in your site's layout.
+A self-contained page: plain HTML, JavaScript, PNG files and a self-hosted font (Patrick Hand, with its SIL Open Font License in `fonts/OFL.txt`).
 
 ### Test it locally first
 
