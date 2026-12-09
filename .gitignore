@@ -1,0 +1,5 @@
+# Built site from `jekyll serve` / `jekyll build` (GitHub Pages builds its own)
+_site/
+
+# Local Claude Code settings, including the preview config
+.claude/

@@ -3,15 +3,52 @@ layout: default
 title: experiments
 body_class: experiments
 ---
+{% assign img = '/assets/images/experiments/' %}
 <h1 class="visually-hidden">Experiments</h1>
 
 <section class="experiments-lab">
-  <img class="scientist" src="{{ '/assets/images/experiments/scientist.png' | relative_url }}" width="775" height="1557" alt="mish mash tan in a lab coat, pouring a test tube into a flask">
-
   <ul class="experiment-links">
-    <li><a href="{{ '/todo/' | relative_url }}">todo</a></li>
-    <li><a href="{{ '/book-sort/' | relative_url }}">sort books</a></li>
-    <li><a href="{{ '/reading-club/' | relative_url }}">reading club</a></li>
-    <li><a href="{{ '/sketchnotes/' | relative_url }}">sketchnotes</a></li>
+    <!-- Each sprite sits on top of its button. The three frames are stacked;
+         experiments.js steps through them: resting, in between, then active. -->
+    <li>
+      <a href="{{ '/todo/' | relative_url }}">todo
+        <span class="sprite sprite-cat" aria-hidden="true">
+          <img class="frame is-showing" src="{{ img | append: 'cat-asleep.png' | relative_url }}" alt="">
+          <img class="frame" src="{{ img | append: 'cat-waking.png' | relative_url }}" alt="">
+          <img class="frame" src="{{ img | append: 'cat-awake.png' | relative_url }}" alt="">
+        </span>
+      </a>
+    </li>
+    <li>
+      <a href="{{ '/book-sort/' | relative_url }}">sort books
+        <span class="sprite sprite-book" aria-hidden="true">
+          <img class="frame is-showing" src="{{ img | append: 'book-closed.png' | relative_url }}" alt="">
+          <img class="frame" src="{{ img | append: 'book-opening.png' | relative_url }}" alt="">
+          <img class="frame" src="{{ img | append: 'book-open.png' | relative_url }}" alt="">
+        </span>
+      </a>
+    </li>
+    <li>
+      <a href="{{ '/reading-club/' | relative_url }}">reading club
+        <span class="sprite sprite-wip" aria-hidden="true">
+          <img class="frame is-showing" src="{{ img | append: 'wip-lines.png' | relative_url }}" alt="">
+          <img class="frame" src="{{ img | append: 'wip-writing.png' | relative_url }}" alt="">
+          <img class="frame" src="{{ img | append: 'wip.png' | relative_url }}" alt="">
+        </span>
+      </a>
+    </li>
+    <li>
+      <a href="{{ '/sketchnotes/' | relative_url }}">sketchnotes
+        <span class="sprite sprite-wip" aria-hidden="true">
+          <img class="frame is-showing" src="{{ img | append: 'wip-lines.png' | relative_url }}" alt="">
+          <img class="frame" src="{{ img | append: 'wip-writing.png' | relative_url }}" alt="">
+          <img class="frame" src="{{ img | append: 'wip.png' | relative_url }}" alt="">
+        </span>
+      </a>
+    </li>
   </ul>
+
+  <img class="scientist" src="{{ '/assets/images/experiments/scientist.png' | relative_url }}" width="775" height="1557" alt="mish mash tan in a lab coat, pouring a test tube into a flask">
 </section>
+
+<script src="{{ '/assets/js/experiments.js' | relative_url }}?v={{ site.time | date: '%s' }}"></script>
