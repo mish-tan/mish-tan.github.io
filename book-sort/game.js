@@ -51,9 +51,12 @@ const ROWS_PX = [[35,123],[142,230],[243,354],[365,472],[484,590]];
 // 14 book-width slots per shelf, centred between the side panels' outer lines (x 18 and 419).
 // The end books cover about 1.5px of each panel's outline, so the row looks snug.
 const SLOTS = 14, SHELF_CENTRE_PX = 218.5;
-// Holding shelf: the ledge from the drawing, x 680-997 at y 251 on the canvas
+// Holding shelf: books stand on the line x 680-997 at y 251 on the canvas
 const LEDGE_A = fromCanvas(680, 251), LEDGE_B = fromCanvas(997, 251);
 const LEDGE_SLOTS = 4;
+// The holding shelf drawing (assets/holding_shelf.png), in its own pixels: the inside of
+// its side walls and the top of its floor. It's scaled so the inside spans the ledge.
+const TRAY_IN = {left: 20, right: 232, floor: 63};
 const BIG = 5;               // big book = cover drawn 5x, crisp pixels
 const FLASH_MS = 2200;
 const BIG_MS = 700;           // how long a new book shows big before it is in your hand
@@ -165,7 +168,7 @@ function findComplete(rows){
 }
 
 // ---------- State ----------
-let shelfImg, pileImgs = [], fullPile, books = [], coverW, coverH, spineW, spineH, rowRects;
+let shelfImg, trayImg, pileImgs = [], fullPile, books = [], coverW, coverH, spineW, spineH, rowRects;
 let rows, ledge, pile, mode, held, mouse = [0, 0];
 let solved, flashBooks, flashUntil, sparkles = [];
 let complete = [];            // finished groups on the bookcase: {key, row, from, to, g}
@@ -433,9 +436,9 @@ function draw(now){
     });
   });
 
-  // holding shelf: the drawn ledge line, with covers standing on it
-  ctx.strokeStyle = "#a6590f"; ctx.lineWidth = 3; ctx.lineCap = "round";
-  ctx.beginPath(); ctx.moveTo(LEDGE_A[0], ledgeY); ctx.lineTo(LEDGE_B[0], ledgeY); ctx.stroke();
+  // holding shelf: the drawn tray, with covers standing on its floor
+  const k = (LEDGE_B[0] - LEDGE_A[0]) / (TRAY_IN.right - TRAY_IN.left);
+  ctx.drawImage(trayImg, LEDGE_A[0] - TRAY_IN.left * k, ledgeY - TRAY_IN.floor * k, trayImg.width * k, trayImg.height * k);
   drawBands(now);
 
   ledge.forEach((b, i) => { if (b){ const r = ledgeSlotRect(i); ctx.drawImage(b.cover, r.x, r.y, r.w, r.h); } });
@@ -495,6 +498,7 @@ document.addEventListener("keydown", e => { if (e.key === "r" || e.key === "R") 
 async function start(){
   try { await document.fonts.load("22px 'Patrick Hand'"); } catch (err) {}
   shelfImg = await loadImg("assets/shelf.png");
+  trayImg = await loadImg("assets/holding_shelf.png");
   fullPile = await loadImg("assets/pile.png");
   pileImgs = await Promise.all(PILE_STAGES.map(src => src ? loadImg(src) : null));
   const ec = await loadImg("assets/eames_cover.png"), es = await loadImg("assets/eames_spine.png");
