@@ -55,8 +55,9 @@ const SLOTS = 14, SHELF_CENTRE_PX = 218.5;
 const LEDGE_A = fromCanvas(680, 251), LEDGE_B = fromCanvas(997, 251);
 const LEDGE_SLOTS = 4;
 // The holding shelf drawing (assets/holding_shelf.png), in its own pixels: the inside of
-// its side walls and the top of its floor. It's scaled so the inside spans the ledge.
-const TRAY_IN = {left: 20, right: 232, floor: 63};
+// its side walls, and where a book's bottom sits: the line just above the floor's orange
+// front edge, the same as on the bookcase. It's scaled so the inside spans the ledge.
+const TRAY_IN = {left: 20, right: 232, floor: 71};
 const BIG = 5;               // big book = cover drawn 5x, crisp pixels
 const FLASH_MS = 2200;
 const BIG_MS = 700;           // how long a new book shows big before it is in your hand
